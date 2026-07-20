@@ -1,16 +1,28 @@
-import { Client, GatewayIntentBits } from "discord.js";
-import dotenv from "dotenv";
-
-dotenv.config();
+import { Client } from "discord.js";
+import { config } from "./config";
+import { commands } from "./commands";
+import { deployCommands } from "./deploy-commands";
 
 const client = new Client({
-    intents: [
-        GatewayIntentBits.Guilds,
-    ],
+  intents: ["Guilds", "GuildMessages", "DirectMessages"],
 });
 
 client.once("ready", () => {
-    console.log(`Logged in as ${client.user?.tag}`);
+  console.log("Discord bot is ready! 🤖");
 });
 
-client.login(process.env.DISCORD_TOKEN);
+client.on("guildCreate", async (guild) => {
+  await deployCommands({ guildId: guild.id });
+});
+
+client.on("interactionCreate", async (interaction) => {
+  if (!interaction.isChatInputCommand()) {
+    return;
+  }
+  const { commandName } = interaction;
+  if (commands[commandName as keyof typeof commands]) {
+    commands[commandName as keyof typeof commands].execute(interaction);
+  }
+});
+
+client.login(config.DISCORD_TOKEN);
