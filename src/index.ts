@@ -2,6 +2,7 @@ import { Client } from "discord.js";
 import { config } from "./config";
 import { commands } from "./commands";
 import { deployCommands } from "./deploy-commands";
+import { recordingSessions } from "./data/recordingSessions";
 
 const client = new Client({
   intents: ["Guilds", "GuildMessages", "DirectMessages"],
@@ -24,5 +25,21 @@ client.on("interactionCreate", async (interaction) => {
     commands[commandName as keyof typeof commands].execute(interaction);
   }
 });
+
+client.on("messageCreate", async (message) => {
+  if (message.author.bot) return; 
+  if (!message.guildId) return;
+
+  const session = recordingSessions.get(message.guildId);
+
+  if (!session) return;
+
+  if (message.channelId !== session.channelId) return;
+
+  if (message.author.id !== session.userId) return;
+
+  session.messages.push(message.content);
+});
+  
 
 client.login(config.DISCORD_TOKEN);
