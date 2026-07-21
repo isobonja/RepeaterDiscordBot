@@ -1,6 +1,6 @@
 import dotenv from "dotenv";
 
-dotenv.config();
+const result = dotenv.config();
 
 const { DISCORD_TOKEN, DISCORD_CLIENT_ID } = process.env;
 
