@@ -1,5 +1,6 @@
 import { SlashCommandBuilder, ChatInputCommandInteraction } from "discord.js";
 import { recordingSessions } from "../data/recordingSessions";
+import fs from 'fs';
 
 export const data = new SlashCommandBuilder()
     .setName("listen")
@@ -16,6 +17,15 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     }
 
     const name = interaction.options.getString("name", true);
+
+    const savedSets = fs.existsSync('data/savedMessages.json') ? JSON.parse(fs.readFileSync('data/savedMessages.json', 'utf8')) : {};
+    if (savedSets[name] && savedSets[name].guildId === interaction.guildId) {
+        await interaction.reply({
+            content: `A saved set with the name "${name}" already exists. Please choose a different name.`,
+            ephemeral: true,
+        });
+        return;
+    }
 
     if (recordingSessions.has(interaction.guildId)) {
         await interaction.reply({
