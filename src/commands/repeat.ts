@@ -1,4 +1,5 @@
 import { SlashCommandBuilder, type AutocompleteInteraction } from "discord.js";
+import { getAllGuildMessageSets } from "../data/storage";
 
 
 export const data = new SlashCommandBuilder()
@@ -16,7 +17,13 @@ export async function autocomplete(interaction: AutocompleteInteraction) {
   const focused = interaction.options.getFocused();
   const guildId = interaction.guildId;
 
-  const choices = Object.keys(savedSequences)
+  if (!guildId) {
+    await interaction.respond([]);
+    return;
+  }
+
+  const guildMessageSets = getAllGuildMessageSets(guildId);
+  const choices = Object.keys(guildMessageSets)
     .filter(name =>
       name.toLowerCase().includes(focused.toLowerCase())
     )
