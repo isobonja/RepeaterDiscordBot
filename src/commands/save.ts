@@ -2,6 +2,7 @@ import { SlashCommandBuilder, ChatInputCommandInteraction } from "discord.js";
 import { recordingSessions, type RecordingSession, SavedSession } from '../data/recordingSessions';
 import fs from "fs";
 import path from "path";
+import { saveMessageSet } from "../data/storage";
 
 export const data = new SlashCommandBuilder()
     .setName("save")
@@ -19,8 +20,6 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     const guildId = interaction.guildId;
     const session = recordingSessions.get(interaction.guildId!);
 
-    console.log("Session messages:", session?.messages);
-
     if (!session) {
         await interaction.reply("Nothing is currently being recorded.");
         return;
@@ -28,23 +27,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
 
     // For now, will save message sets to JSON file
     try {
-        const savePath = path.join(process.cwd(), "data", "savedMessages.json");
-        let saveData: Record<string, SavedSession> = {};
-        //let savedSequences: Record<string, RecordingSession> = {};
-
-        if (fs.existsSync(savePath)) {
-            saveData = JSON.parse(fs.readFileSync(savePath, "utf8"));
-        }
-
-        if (!saveData[guildId]) {
-            saveData[guildId] = {};
-        }
-        saveData[guildId][session.name] = session;
-
-        fs.writeFileSync(
-            savePath,
-            JSON.stringify(saveData, null, 2)
-        );
+        saveMessageSet(session);
     } catch (err) {
         console.error(err);
         await interaction.reply({

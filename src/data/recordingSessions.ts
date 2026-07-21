@@ -10,4 +10,8 @@ export type SavedSession = {
     [name: string]: RecordingSession;
 }
 
+export type SavedDatabase = {
+    [guildId: string]: SavedSession;
+}
+
 export const recordingSessions = new Map<string, RecordingSession>();
