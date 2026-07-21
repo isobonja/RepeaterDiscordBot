@@ -21,6 +21,16 @@ client.on("guildCreate", async (guild) => {
 });
 
 client.on("interactionCreate", async (interaction) => {
+  if (interaction.isAutocomplete()) {
+      const command = commands[interaction.commandName as keyof typeof commands];
+
+      if (command?.autocomplete) {
+          await command.autocomplete(interaction);
+      }
+
+      return;
+  }
+
   if (!interaction.isChatInputCommand()) {
     return;
   }
