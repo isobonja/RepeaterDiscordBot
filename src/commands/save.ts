@@ -1,5 +1,5 @@
 import { SlashCommandBuilder, ChatInputCommandInteraction } from "discord.js";
-import { recordingSessions, type RecordingSession } from "../data/recordingSessions";
+import { recordingSessions, type RecordingSession, SavedSession } from '../data/recordingSessions';
 import fs from "fs";
 import path from "path";
 
@@ -16,6 +16,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
         return;
     }
 
+    const guildId = interaction.guildId;
     const session = recordingSessions.get(interaction.guildId!);
 
     console.log("Session messages:", session?.messages);
@@ -28,17 +29,21 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     // For now, will save message sets to JSON file
     try {
         const savePath = path.join(process.cwd(), "data", "savedMessages.json");
-        let savedSequences: Record<string, RecordingSession> = {};
+        let saveData: Record<string, SavedSession> = {};
+        //let savedSequences: Record<string, RecordingSession> = {};
 
         if (fs.existsSync(savePath)) {
-            savedSequences = JSON.parse(fs.readFileSync(savePath, "utf8"));
+            saveData = JSON.parse(fs.readFileSync(savePath, "utf8"));
         }
 
-        savedSequences[session.name] = session;
+        if (!saveData[guildId]) {
+            saveData[guildId] = {};
+        }
+        saveData[guildId][session.name] = session;
 
         fs.writeFileSync(
             savePath,
-            JSON.stringify(savedSequences, null, 2)
+            JSON.stringify(saveData, null, 2)
         );
     } catch (err) {
         console.error(err);

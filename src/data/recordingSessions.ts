@@ -6,4 +6,8 @@ export interface RecordingSession {
     messages: string[];
 }
 
+export type SavedSession = {
+    [name: string]: RecordingSession;
+}
+
 export const recordingSessions = new Map<string, RecordingSession>();
