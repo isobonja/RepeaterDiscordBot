@@ -3,6 +3,9 @@ import { config } from "./config";
 import { commands } from "./commands";
 import { deployCommands } from "./deploy-commands";
 import { recordingSessions } from "./data/recordingSessions";
+import { initialize as initializeStorage } from "./data/storage";
+
+
 
 const client = new Client({
   intents: [
@@ -14,11 +17,14 @@ const client = new Client({
 
 client.once("ready", () => {
   console.log("Discord bot is ready! 🤖");
+  console.log("Initializing storage...");
+  initializeStorage();
+  console.log("Storage initialized.");
 });
 
-client.on("guildCreate", async (guild) => {
+/*client.on("guildCreate", async (guild) => {
   await deployCommands({ guildId: guild.id });
-});
+});*/
 
 client.on("interactionCreate", async (interaction) => {
   if (interaction.isAutocomplete()) {
